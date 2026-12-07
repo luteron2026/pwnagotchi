@@ -1,0 +1,11 @@
+# Optional AI dependencies, install them with: pip3 install pwnagotchi[ai]
+#
+# The AI is built on tensorflow 1.x and stable-baselines 2.x, which only run on
+# python <= 3.7 (e.g. the Raspbian Buster based pwnagotchi images). Without them
+# pwnagotchi works normally, using the static personality settings from the config.
+gym==0.14.0
+scipy==1.3.1
+stable-baselines==2.7.0
+tensorflow==1.13.1
+tensorflow-estimator==1.14.0
+gast==0.2.2

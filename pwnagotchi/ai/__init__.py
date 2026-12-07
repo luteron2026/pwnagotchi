@@ -18,7 +18,12 @@ def load(config, agent, epoch, from_disk=True):
         logging.info("[ai] bootstrapping dependencies ...")
 
         start = time.time()
-        from stable_baselines import A2C
+        try:
+            from stable_baselines import A2C
+        except ImportError as e:
+            logging.warning("[ai] the AI dependencies are not installed (%s), install them with "
+                            "'pip3 install pwnagotchi[ai]' (python 3.7 only) or set ai.enabled = false", e)
+            return False
         logging.debug("[ai] A2C imported in %.2fs" % (time.time() - start))
 
         start = time.time()

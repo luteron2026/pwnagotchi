@@ -2,6 +2,8 @@ exclude *.pyc .DS_Store .gitignore MANIFEST.in
 include setup.py
 include distribute_setup.py
 include README.md
+include requirements.txt
+include requirements-ai.txt
 include LICENSE
 recursive-include bin *
 recursive-include pwnagotchi *.py
