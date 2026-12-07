@@ -162,20 +162,26 @@ def load_config(args):
     ref_defaults_file = os.path.join(os.path.dirname(pwnagotchi.__file__), 'defaults.toml')
     ref_defaults_data = None
 
-    # check for a config.yml file on /boot/
-    for boot_conf in ['/boot/config.yml', '/boot/config.toml']:
+    # the boot partition is mounted on /boot/firmware since raspberry pi os bookworm
+    boot_dirs = ['/boot/firmware', '/boot']
+
+    # check for a config.yml file on the boot partition
+    for boot_conf in [os.path.join(d, f) for d in boot_dirs for f in ('config.yml', 'config.toml')]:
         if os.path.exists(boot_conf):
             # logging not configured here yet
-            print("installing %s to %s ...", boot_conf, args.user_config)
+            print("installing %s to %s ..." % (boot_conf, args.user_config))
             # https://stackoverflow.com/questions/42392600/oserror-errno-18-invalid-cross-device-link
             shutil.move(boot_conf, args.user_config)
             break
 
-    # check for an entire pwnagotchi folder on /boot/
-    if os.path.isdir('/boot/pwnagotchi'):
-        print("installing /boot/pwnagotchi to /etc/pwnagotchi ...")
-        shutil.rmtree('/etc/pwnagotchi', ignore_errors=True)
-        shutil.move('/boot/pwnagotchi', '/etc/')
+    # check for an entire pwnagotchi folder on the boot partition
+    for boot_dir in boot_dirs:
+        boot_pwnagotchi = os.path.join(boot_dir, 'pwnagotchi')
+        if os.path.isdir(boot_pwnagotchi):
+            print("installing %s to /etc/pwnagotchi ..." % boot_pwnagotchi)
+            shutil.rmtree('/etc/pwnagotchi', ignore_errors=True)
+            shutil.move(boot_pwnagotchi, '/etc/')
+            break
 
     # if not config is found, copy the defaults
     if not os.path.exists(args.config):
@@ -319,7 +325,12 @@ def iface_channels(ifname):
 
 
 def led(on=True):
-    with open('/sys/class/leds/led0/brightness', 'w+t') as fp:
+    # the activity led is called ACT on recent kernels
+    path = '/sys/class/leds/ACT/brightness'
+    if not os.path.exists(path):
+        path = '/sys/class/leds/led0/brightness'
+
+    with open(path, 'w+t') as fp:
         fp.write("%d" % (0 if on is True else 1))
 
 

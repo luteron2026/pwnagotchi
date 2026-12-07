@@ -1,5 +1,6 @@
 import os
 import re
+import sys
 import logging
 import subprocess
 import requests
@@ -11,6 +12,9 @@ from threading import Lock
 import pwnagotchi
 import pwnagotchi.plugins as plugins
 from pwnagotchi.utils import StatusFile, parse_version as version_to_tuple
+
+# where pwnagotchi updates (github releases) are fetched from
+PWNAGOTCHI_REPO = 'luteron2026/pwnagotchi'
 
 
 def check(version, repo, native=True):
@@ -125,8 +129,9 @@ def install(display, update):
         if not os.path.exists(source_path):
             source_path = "%s-%s" % (source_path, update['available'])
 
-        # setup.py is going to install data files for us
-        os.system("cd %s && pip3 install ." % source_path)
+        # setup.py is going to install data files for us. Use the pip of the python running
+        # pwnagotchi: on recent images it runs in a virtualenv (system wide pip is not allowed)
+        os.system("cd %s && %s -m pip install ." % (source_path, sys.executable))
 
     return True
 
@@ -185,7 +190,7 @@ class AutoUpdate(plugins.Plugin):
                 to_check = [
                     ('bettercap/bettercap', parse_version('bettercap -version'), True, 'bettercap'),
                     ('evilsocket/pwngrid', parse_version('pwngrid -version'), True, 'pwngrid-peer'),
-                    ('evilsocket/pwnagotchi', pwnagotchi.__version__, False, 'pwnagotchi')
+                    (PWNAGOTCHI_REPO, pwnagotchi.__version__, False, 'pwnagotchi')
                 ]
 
                 for repo, local_version, is_native, svc_name in to_check:

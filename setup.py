@@ -14,6 +14,12 @@ def install_file(source_filename, dest_filename):
         print("%s exists, skipping ..." % dest_filename)
         return
 
+    # recent raspberry pi os images use NetworkManager (configured by the image builder), these
+    # files are only used by ifupdown
+    if dest_filename.startswith('/etc/network/interfaces.d/') and not os.path.exists('/sbin/ifup'):
+        print("ifupdown is not installed, skipping %s ..." % dest_filename)
+        return
+
     print("installing %s to %s ..." % (source_filename, dest_filename))
     try:
         dest_folder = os.path.dirname(dest_filename)

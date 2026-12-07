@@ -1,14 +1,21 @@
 #!/usr/bin/env bash
 
+# the activity led is called ACT on recent kernels
+if [ -e /sys/class/leds/ACT ]; then
+  LED=/sys/class/leds/ACT
+else
+  LED=/sys/class/leds/led0
+fi
+
 # well ... it blinks the led
 blink_led() {
   for i in $(seq 1 "$1"); do
-    echo 0 >/sys/class/leds/led0/brightness
+    echo 0 >$LED/brightness
     sleep 0.3
-    echo 1 >/sys/class/leds/led0/brightness
+    echo 1 >$LED/brightness
     sleep 0.3
   done
-  echo 0 >/sys/class/leds/led0/brightness
+  echo 0 >$LED/brightness
   sleep 0.3
 }
 
