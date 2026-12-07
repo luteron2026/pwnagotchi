@@ -124,13 +124,31 @@ def shutdown():
     os.system("halt")
 
 
+AUTO_MODE_FILE = '/root/.pwnagotchi-auto'
+MANUAL_MODE_FILE = '/root/.pwnagotchi-manual'
+
+
+def _set_mode_override(mode):
+    # the manual override file takes precedence over the auto one (see /usr/bin/pwnlib),
+    # so make sure that a stale override for the other mode can't win over the requested one.
+    if mode == 'AUTO':
+        create, remove = AUTO_MODE_FILE, MANUAL_MODE_FILE
+    else:
+        create, remove = MANUAL_MODE_FILE, AUTO_MODE_FILE
+
+    try:
+        if os.path.exists(remove):
+            os.remove(remove)
+    except OSError as e:
+        logging.error("could not remove %s: %s", remove, e)
+
+    os.system("touch %s" % create)
+
+
 def restart(mode):
     logging.warning("restarting in %s mode ...", mode)
 
-    if mode == 'AUTO':
-        os.system("touch /root/.pwnagotchi-auto")
-    else:
-        os.system("touch /root/.pwnagotchi-manual")
+    _set_mode_override('AUTO' if mode == 'AUTO' else 'MANU')
 
     os.system("service bettercap restart")
     os.system("service pwnagotchi restart")
@@ -149,10 +167,8 @@ def reboot(mode=None):
         # give it some time to refresh the ui
         time.sleep(10)
 
-    if mode == 'AUTO':
-        os.system("touch /root/.pwnagotchi-auto")
-    elif mode == 'MANU':
-        os.system("touch /root/.pwnagotchi-manual")
+    if mode in ('AUTO', 'MANU'):
+        _set_mode_override(mode)
 
     logging.warning("syncing...")
 

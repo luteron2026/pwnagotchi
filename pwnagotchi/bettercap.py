@@ -1,4 +1,5 @@
 import json
+import asyncio
 import logging
 import requests
 import websockets
@@ -49,6 +50,17 @@ class Client(object):
                 logging.debug("Lost websocket connection. Reconnecting...")
             except websockets.exceptions.WebSocketException as wex:
                 logging.debug("Websocket exception (%s)", wex)
+            except asyncio.CancelledError:
+                raise
+            except OSError as oex:
+                # bettercap is not (yet) listening or is being restarted (e.g. when switching mode):
+                # without this the task dies with "Task exception was never retrieved" and no
+                # more events (handshakes!) are ever received.
+                logging.debug("Websocket connection error (%s), retrying...", oex)
+            except Exception as ex:
+                logging.debug("Unexpected websocket error (%s), retrying...", ex)
+            # avoid hammering bettercap while it's not available
+            await asyncio.sleep(1)
 
     def run(self, command, verbose_errors=True):
         r = requests.post("%s/session" % self.url, auth=self.auth, json={'cmd': command})

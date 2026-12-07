@@ -17,7 +17,8 @@ class Server:
     def __init__(self, agent, config):
         self._config = config['web']
         self._enabled = self._config['enabled']
-        self._port = self._config['port']
+        # the port could be set as a string in the config file (e.g. ui.web.port = "8080")
+        self._port = int(self._config['port'])
         self._address = self._config['address']
         self._origin = None
         self._agent = agent
@@ -44,7 +45,7 @@ class Server:
             CSRFProtect(app)
             Handler(self._config, self._agent, app)
 
-            logging.info("web ui available at http://%s:%d/" % (self._address, self._port))
+            logging.info("web ui available at http://%s:%d/", self._address, self._port)
 
             app.run(host=self._address, port=self._port, debug=False)
         else:

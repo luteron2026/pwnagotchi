@@ -10,6 +10,7 @@ sys.path.insert(0,
                              '../'))
 
 import pwnagotchi.ui.faces as faces
+import pwnagotchi.ui.fonts as fonts
 from pwnagotchi.ui.display import Display
 from PIL import Image
 
@@ -102,6 +103,9 @@ def main():
         lang: {lang}
     ui:
         fps: 0.3
+        font:
+            name: DejaVuSansMono
+            size_offset: 0
         display:
             enabled: false
             rotation: 180
@@ -141,6 +145,7 @@ def main():
     for display_type in args.displays:
         config = yaml.safe_load(config_template.format(display=display_type,
                                                        lang=args.lang))
+        fonts.init(config)
         display = CustomDisplay(config=config, state={'name': f"{display_type}>"})
         list_of_displays.append(display)
 

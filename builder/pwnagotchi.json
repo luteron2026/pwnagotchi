@@ -35,6 +35,11 @@
     },
     {
       "type": "file",
+      "source": "data/usr/bin/decryption-webserver",
+      "destination": "/usr/bin/decryption-webserver"
+    },
+    {
+      "type": "file",
       "source": "data/usr/bin/monstop",
       "destination": "/usr/bin/monstop"
     },

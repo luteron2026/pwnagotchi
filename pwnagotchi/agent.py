@@ -9,6 +9,7 @@ import _thread
 import pwnagotchi
 import pwnagotchi.utils as utils
 import pwnagotchi.plugins as plugins
+import pwnagotchi.mesh.wifi as wifi
 from pwnagotchi.ui.web.server import Server
 from pwnagotchi.automata import Automata
 from pwnagotchi.log import LastSession
@@ -36,6 +37,8 @@ class Agent(Client, Automata, AsyncAdvertiser, AsyncTrainer):
         self._tot_aps = 0
         self._aps_on_channel = 0
         self._supported_channels = utils.iface_channels(config['main']['iface'])
+        # the observation histograms must match the AI observation space (see pwnagotchi.ai.gym)
+        self._epoch.set_extended_spectrum(any(ch > wifi.NumChannels for ch in self._supported_channels))
         self._view = view
         self._view.set_agent(self)
         self._web_ui = Server(self, config['ui'])
