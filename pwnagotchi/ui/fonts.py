@@ -24,7 +24,12 @@ def init(config):
 
 def status_font(old_font):
     global STATUS_FONT_NAME, SIZE_OFFSET
-    return ImageFont.truetype(STATUS_FONT_NAME, size=old_font.size + SIZE_OFFSET)
+    # fonts might not have been initialized yet (e.g. scripts/preview.py), fallback to defaults
+    if old_font is None:
+        setup(10, 8, 10, 25, 25, 9)
+        old_font = Medium
+    font_name = STATUS_FONT_NAME if STATUS_FONT_NAME else FONT_NAME
+    return ImageFont.truetype(font_name, size=old_font.size + SIZE_OFFSET)
 
 
 def setup(bold, bold_small, medium, huge, bold_big, small):

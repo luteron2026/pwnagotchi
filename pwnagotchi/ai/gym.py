@@ -5,6 +5,7 @@ import numpy as np
 
 import pwnagotchi.ai.featurizer as featurizer
 import pwnagotchi.ai.reward as reward
+import pwnagotchi.mesh.wifi as wifi
 from pwnagotchi.ai.parameter import Parameter
 
 
@@ -36,7 +37,7 @@ class Environment(gym.Env):
 
         # see https://github.com/evilsocket/pwnagotchi/issues/583
         self._supported_channels = agent.supported_channels()
-        self._extended_spectrum = any(ch > 140 for ch in self._supported_channels)
+        self._extended_spectrum = any(ch > wifi.NumChannels for ch in self._supported_channels)
         self._histogram_size, self._observation_shape = featurizer.describe(self._extended_spectrum)
 
         Environment.params += [

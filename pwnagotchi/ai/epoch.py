@@ -55,16 +55,31 @@ class Epoch(object):
         self.epoch_duration = 0
         # https://www.metageek.com/training/resources/why-channels-1-6-11.html
         self.non_overlapping_channels = {1: 0, 6: 0, 11: 0}
+        # number of channels tracked by the observation histograms, this must match the
+        # observation space of the AI (see pwnagotchi.ai.featurizer.describe), otherwise
+        # interfaces supporting channels > 140 will make the training crash with
+        # "could not broadcast input array from shape (428) into shape (1,503)"
+        self.histogram_size = wifi.NumChannels
         # observation vectors
-        self._observation = {
-            'aps_histogram': [0.0] * wifi.NumChannels,
-            'sta_histogram': [0.0] * wifi.NumChannels,
-            'peers_histogram': [0.0] * wifi.NumChannels
-        }
+        self._observation = self._empty_observation()
         self._observation_ready = threading.Event()
         self._epoch_data = {}
         self._epoch_data_ready = threading.Event()
         self._reward = RewardFunction()
+
+    def _empty_observation(self):
+        return {
+            'aps_histogram': [0.0] * self.histogram_size,
+            'sta_histogram': [0.0] * self.histogram_size,
+            'peers_histogram': [0.0] * self.histogram_size
+        }
+
+    def set_extended_spectrum(self, extended):
+        # see https://github.com/evilsocket/pwnagotchi/issues/583
+        size = wifi.NumChannelsExt if extended else wifi.NumChannels
+        if size != self.histogram_size:
+            self.histogram_size = size
+            self._observation = self._empty_observation()
 
     def wait_for_epoch_data(self, with_observation=True, timeout=None):
         # if with_observation:
@@ -94,24 +109,25 @@ class Epoch(object):
 
         num_aps = len(aps) + 1e-10
         num_sta = sum(len(ap['clients']) for ap in aps) + 1e-10
-        aps_per_chan = [0.0] * wifi.NumChannels
-        sta_per_chan = [0.0] * wifi.NumChannels
-        peers_per_chan = [0.0] * wifi.NumChannels
+        aps_per_chan = [0.0] * self.histogram_size
+        sta_per_chan = [0.0] * self.histogram_size
+        peers_per_chan = [0.0] * self.histogram_size
 
         for ap in aps:
             ch_idx = ap['channel'] - 1
-            try:
+            if 0 <= ch_idx < self.histogram_size:
                 aps_per_chan[ch_idx] += 1.0
                 sta_per_chan[ch_idx] += len(ap['clients'])
-            except IndexError:
-                logging.error("got data on channel %d, we can store %d channels" % (ap['channel'], wifi.NumChannels))
+            else:
+                logging.error("got data on channel %d, we can store %d channels" % (ap['channel'], self.histogram_size))
 
         for peer in peers:
-            try:
-                peers_per_chan[peer.last_channel - 1] += 1.0
-            except IndexError:
+            ch_idx = peer.last_channel - 1
+            if 0 <= ch_idx < self.histogram_size:
+                peers_per_chan[ch_idx] += 1.0
+            else:
                 logging.error(
-                    "got peer data on channel %d, we can store %d channels" % (peer.last_channel, wifi.NumChannels))
+                    "got peer data on channel %d, we can store %d channels" % (peer.last_channel, self.histogram_size))
 
         # normalize
         aps_per_chan = [e / num_aps for e in aps_per_chan]
