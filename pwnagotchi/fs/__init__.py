@@ -7,9 +7,32 @@ import _thread
 import logging
 
 from time import sleep
-from distutils.dir_util import copy_tree
 
 mounts = list()
+
+
+def copy_tree(source, dest):
+    """
+    Recursively copy source into dest, overwriting what's already there and preserving
+    symlinks (replacement for distutils.dir_util.copy_tree, distutils was removed in python 3.12).
+    """
+    for root, dirs, files in os.walk(source):
+        target_root = os.path.join(dest, os.path.relpath(root, source))
+        os.makedirs(target_root, exist_ok=True)
+
+        for name in dirs + files:
+            src = os.path.join(root, name)
+            dst = os.path.join(target_root, name)
+
+            if os.path.islink(src):
+                if os.path.islink(dst) or os.path.isfile(dst):
+                    os.remove(dst)
+                os.symlink(os.readlink(src), dst)
+            elif name in files:
+                # don't write through an existing symlink
+                if os.path.islink(dst):
+                    os.remove(dst)
+                shutil.copy2(src, dst)
 
 
 @contextlib.contextmanager
@@ -158,7 +181,7 @@ class MemoryFS:
             if self.rsync:
                 os.system(f"rsync -aXv --inplace --no-whole-file --delete-after {source}/ {dest}/ >/dev/null 2>&1")
             else:
-                copy_tree(source, dest, preserve_symlinks=True)
+                copy_tree(source, dest)
             os.system("sync")
             return True
         return False

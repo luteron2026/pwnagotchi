@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 from setuptools import setup, find_packages
-from distutils.util import strtobool
 import os
 import glob
 import shutil
@@ -39,6 +38,22 @@ def install_system_files():
     os.system("systemctl daemon-reload")
 
 
+def strtobool(value):
+    # distutils.util.strtobool, distutils was removed in python 3.12
+    value = value.lower()
+    if value in ('y', 'yes', 't', 'true', 'on', '1'):
+        return True
+    if value in ('n', 'no', 'f', 'false', 'off', '0'):
+        return False
+    raise ValueError("invalid truth value %r" % (value,))
+
+
+def read_requirements(filename):
+    with open(filename) as fp:
+        lines = (line.strip() for line in fp)
+        return [line for line in lines if line != "" and not line.startswith('#')]
+
+
 def installer():
     install_system_files()
     # for people updating https://github.com/evilsocket/pwnagotchi/pull/551/files
@@ -58,8 +73,9 @@ def version(version_file):
 if strtobool(os.environ.get("PWNAGOTCHI_ENABLE_INSTALLER", "1")):
     installer()
 
-with open('requirements.txt') as fp:
-    required = [line.strip() for line in fp if line.strip() != ""]
+required = read_requirements('requirements.txt')
+# the AI dependencies are optional: pip3 install pwnagotchi[ai]
+extras = {'ai': read_requirements('requirements-ai.txt')}
 
 VERSION_FILE = 'pwnagotchi/_version.py'
 pwnagotchi_version = version(VERSION_FILE)
@@ -72,6 +88,8 @@ setup(name='pwnagotchi',
       url='https://pwnagotchi.ai/',
       license='GPL',
       install_requires=required,
+      extras_require=extras,
+      python_requires='>=3.7',
       scripts=['bin/pwnagotchi'],
       package_data={'pwnagotchi': ['defaults.yml', 'pwnagotchi/defaults.yml', 'locale/*/LC_MESSAGES/*.mo']},
       include_package_data=True,

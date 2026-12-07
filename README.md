@@ -27,6 +27,12 @@ Multiple units within close physical proximity can "talk" to each other, adverti
 
 https://www.pwnagotchi.ai
 
+## Dependencies
+
+`pip3 install .` installs pwnagotchi with the latest versions of its dependencies that your Python supports (see `requirements.txt` for the minimum versions).
+
+The AI (tensorflow 1.x and stable-baselines 2.x, see `requirements-ai.txt`) is optional and only runs on Python 3.7, like on the official Raspbian Buster based images. Install it with `pip3 install .[ai]`. Without it, pwnagotchi still works: it uses the personality settings from the configuration instead of learning them.
+
 ## Links
 
 &nbsp; | Official Links

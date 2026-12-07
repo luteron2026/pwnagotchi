@@ -5,13 +5,16 @@ import os
 
 # https://stackoverflow.com/questions/14888799/disable-console-messages-in-flask-server
 logging.getLogger('werkzeug').setLevel(logging.ERROR)
-os.environ['WERKZEUG_RUN_MAIN'] = 'true'
 
+import flask.cli
 from flask import Flask
 from flask_cors import CORS
 from flask_wtf.csrf import CSRFProtect
 
 from pwnagotchi.ui.web.handler import Handler
+
+# don't print flask's "Serving Flask app" startup banner
+flask.cli.show_server_banner = lambda *args, **kwargs: None
 
 class Server:
     def __init__(self, agent, config):

@@ -8,7 +8,6 @@ from functools import wraps
 
 # https://stackoverflow.com/questions/14888799/disable-console-messages-in-flask-server
 logging.getLogger('werkzeug').setLevel(logging.ERROR)
-os.environ['WERKZEUG_RUN_MAIN'] = 'true'
 
 import pwnagotchi
 import pwnagotchi.grid as grid
@@ -172,7 +171,7 @@ class Handler:
 
     def mark_message(self, id, mark):
         if not grid.is_connected():
-            abort(200)
+            return redirect("/inbox")
 
         logging.info("marking message %d as %s" % (int(id), mark))
         grid.mark_message(id, mark)
