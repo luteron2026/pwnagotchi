@@ -27,6 +27,27 @@ Multiple units within close physical proximity can "talk" to each other, adverti
 
 https://www.pwnagotchi.ai
 
+## Building an image
+
+The image is built on top of the latest Raspberry Pi OS Lite (32-bit) with packer and ansible, see `builder/`.
+On a Debian or Ubuntu amd64 host:
+
+```bash
+sudo apt-get install -y curl unzip zip qemu-user-static binfmt-support
+make install
+make image
+```
+
+`make image` resolves the newest image from https://downloads.raspberrypi.com/raspios_lite_armhf_latest (pass `PI_OS_IMAGE_URL=...` to pin one) and installs pwnagotchi from `PWN_REPO` at `PWN_VERSION` (default: this repository's `master`).
+
+On the image:
+
+* the default user is `pi` / `raspberry`, configured by cloud-init in `user-data` on the boot partition: change it there before the first boot, or with `passwd` after logging in.
+* the unit is reachable over USB at `10.0.0.2` (set the host side to `10.0.0.1/24`), as with the previous images.
+* a `config.toml` copied on the boot partition is installed as `/etc/pwnagotchi/config.toml` on boot.
+* monitor mode for the built-in WiFi comes from nexmon, built for the 32-bit kernels (Pi Zero W, Zero 2 W, 3, 3B+). Boards booting a 64-bit kernel (Pi 4 / Pi 5 by default) need an external WiFi adapter that supports monitor mode.
+* the AI is not available (it needs Python 3.7).
+
 ## Dependencies
 
 `pip3 install .` installs pwnagotchi with the latest versions of its dependencies that your Python supports (see `requirements.txt` for the minimum versions).
